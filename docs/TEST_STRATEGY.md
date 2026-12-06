@@ -21,9 +21,12 @@ The repository currently contains a small FastAPI scaffold and an ESP32 serial d
 - Verify loss of Wi-Fi, LLM service or touchscreen does not disable local safety functions.
 
 ### 3. Hardware-in-the-loop tests
-- Verify physical E-stop removes motor-drive enable independently of the Raspberry Pi and network.
-- Verify MCU watchdog and command timeout produce a safe stop.
-- Verify encoder direction/counts, motor driver current/temperature and brake behavior.
+- Verify each of the four wheel modules independently: identity, direction, feedback polarity, speed response and fault reporting.
+- Verify four-wheel command mixing only after the steering model and wheel geometry are approved.
+- Verify physical E-stop removes drive enable from all four motor controllers independently of the Raspberry Pi, application MCU task and network.
+- Verify MCU/controller watchdog and command timeout produce a safe stop on every wheel.
+- Verify per-wheel controller current/temperature, feedback freshness, braking/coast behavior and restart interlock.
+- Measure turning current/scrub load and stopping distance on the intended surfaces.
 - Verify battery protection, fusing, wiring temperature and low-voltage shutdown.
 
 ### 4. Navigation and perception tests
