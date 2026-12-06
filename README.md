@@ -11,6 +11,7 @@ The project combines source-grounded campus information, multilingual voice inte
 2. [Project state](docs/PROJECT_STATE.md) — MVP and open decisions.
 3. [System architecture](docs/SYSTEM_ARCHITECTURE.md) — concierge, ROS 2/Nav2 and 4WD base-control boundaries.
 4. [Preliminary engineering specification](docs/PRELIMINARY_ENGINEERING_SPEC.md) — Rev 0.2 4WD baseline and engineering gates.
+5. [4WD base interface](docs/4WD_BASE_INTERFACE.md) — ROS 2-to-drive contract, telemetry and safety states.
 5. [Safety requirements](docs/SAFETY.md) — emergency stop, watchdog and public-operation gates.
 6. [Engineering log](docs/ENGINEERING_LOG.md) — decisions and test evidence.
 7. [Test strategy](docs/TEST_STRATEGY.md) — acceptance tests and evidence format.
