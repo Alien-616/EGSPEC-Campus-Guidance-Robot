@@ -13,6 +13,17 @@ The project combines source-grounded campus information, multilingual voice inte
 4. [Preliminary engineering specification](docs/PRELIMINARY_ENGINEERING_SPEC.md) — design targets and BOM extracted from the Rev 0.1 engineering pack.
 5. [Safety requirements](docs/SAFETY.md) — emergency stop, watchdog and public-operation gates.
 6. [Engineering log](docs/ENGINEERING_LOG.md) — decisions and test evidence.
+7. [Test strategy](docs/TEST_STRATEGY.md) — acceptance tests and evidence format.
+8. [Hardware decisions](docs/HARDWARE_DECISIONS.md) — unresolved drivetrain and procurement gates.
+9. [Installation](docs/INSTALLATION.md) — development scaffold setup.
+10. [Contribution guide](docs/CONTRIBUTING.md) — branch, review and safety rules.
+
+## Current runnable scaffolds
+- `ai-server/`: read-only FastAPI health, destination-list and disconnected-status endpoints, with unit tests. It does not connect to an LLM or robot hardware yet.
+- `esp32/`: PlatformIO serial diagnostic firmware. Motor outputs are intentionally disabled.
+- `raspberry-pi/ros2/`: workspace plan only; ROS 2 distribution and hardware interfaces must be confirmed before package implementation.
+
+Run the API scaffold using [Installation](docs/INSTALLATION.md).
 
 ## Proposed system layers
 | Layer | Responsibility |
