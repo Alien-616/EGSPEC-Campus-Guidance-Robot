@@ -23,7 +23,7 @@ This is a complete autonomous service-robot goal, not merely a chatbot on a whee
 
 ## 2. Visitor workflow
 
-1. Greet an approaching visitor and ask how to help.
+1. Greet the visitor and ask how to help.
 2. Receive a question by speech or interface.
 3. Convert speech to text.
 4. Retrieve relevant facts from the verified college knowledge base.
@@ -73,13 +73,18 @@ Use official college website content and approved documents. Store source URL/do
 
 **Robot autonomy:** ROS 2, Nav2, SLAM Toolbox, AMCL where appropriate, 2D LiDAR, USB camera, wheel encoder/odometry and navigation safety behaviors.
 
-**Low-level control:** ESP32 or suitable motor-control MCU, motor driver matched to motor voltage/current, encoder feedback where available, command watchdog and physical emergency-stop mechanism.
+**Low-level control:** ESP32 or suitable motor-control MCU, compatible multi-wheel motor controllers, wheel feedback where available, command watchdog and physical emergency-stop mechanism.
 
 **Data/integration:** building/destination registry, college knowledge base, dialogue API, navigation action interface and logs/diagnostics.
 
 The concierge proposes a registered destination. The navigation stack owns localization, planning, obstacle avoidance and movement. The low-level controller enforces command limits and timeout safety. AI must not bypass Nav2 or issue direct motor commands.
 
+### Selected mobile-base direction (decision recorded 2026-12-06)
+
+The project owner selected a **4WD platform with four driven hub-motor wheel modules**. This supersedes the earlier 2WD plus two-caster concept. Exact hub-motor models, controller topology, steering method, bus voltage, battery and brake strategy remain unverified. Do not reuse the old 2WD motor torque, RPM, wheel or battery figures as 4WD specifications. See `docs/PRELIMINARY_ENGINEERING_SPEC.md` and `docs/HARDWARE_DECISIONS.md`.
+
 ### Localization
+
 - Use SLAM to create a map during setup.
 - Use AMCL or suitable map-based localization on a known map where appropriate.
 - Use LiDAR and odometry as primary localization inputs where supported.
@@ -120,9 +125,9 @@ Safety must not depend on a language model or internet connectivity.
 
 1. Survey a small, bounded campus operating area.
 2. Identify safe routes, restricted areas, ramps, doorways and pedestrian patterns.
-3. Assemble the base, motor driver, compute, LiDAR, USB camera, audio, power system and E-stop.
-4. Implement and test manual motor control and watchdog safety.
-5. Bring up ROS 2 and the base interface.
+3. Audit and assemble the four-wheel base, compatible motor controllers, compute, LiDAR, USB camera, audio, power system and E-stop.
+4. Implement and test manual wheel control and watchdog safety.
+5. Bring up ROS 2 and the 4WD base interface.
 6. Create a map and verify localization.
 7. Configure Nav2 and demonstrate controlled point-to-point navigation.
 8. Register three buildings/destinations and waypoints.
@@ -135,8 +140,8 @@ Safety must not depend on a language model or internet connectivity.
 
 ## 8. Phased roadmap
 
-- **Phase 0 — Evidence/hardware audit:** inventory hardware, software, repositories and contributors; record exact compute, OS, ROS 2, camera, LiDAR, motors, driver, encoders, battery and E-stop.
-- **Phase 1 — Mobile base:** motor/encoder control, teleoperation, odometry, timeout and E-stop.
+- **Phase 0 — Evidence/hardware audit:** inventory hardware, software, repositories and contributors; record exact compute, OS, ROS 2, camera, LiDAR, four wheel modules, controllers, battery and E-stop.
+- **Phase 1 — 4WD mobile base:** identify motor/controller interfaces, design safe power distribution, implement wheel control/feedback, teleoperation, odometry, timeout and E-stop.
 - **Phase 2 — Mapping/navigation:** LiDAR, mapping, localization, Nav2, obstacle avoidance and recovery.
 - **Phase 3 — Building recognition:** camera calibration, signboard dataset, OCR/vision, confidence thresholds and destination registry.
 - **Phase 4 — College concierge:** approved source ingestion, knowledge base, provenance, speech recognition, TTS and visitor dialogue.
@@ -147,16 +152,14 @@ Safety must not depend on a language model or internet connectivity.
 
 Track navigation goal success, localization recovery, obstacle-stop behavior, near misses, building recognition precision, destination selection accuracy, factual answer accuracy/source coverage, speech recognition in campus noise, end-to-end escort completion, response latency, battery endurance, E-stop/watchdog results, visitor satisfaction and staff escalation.
 
-Do not claim metrics until measured under documented conditions.
+Do not claim metrics until measured under documented test conditions.
 
 ## 10. Engineering discipline
 
 Audit before action; prioritize evidence over opinion; inspect the repository before modifying code; keep architecture, implementation and tests aligned; record decisions, versions, test conditions and failures; do not label features implemented/working without evidence; prefer a small reliable prototype over an unvalidated full-campus deployment.
 
-## 11. Known decisions and unknowns
+## 11. Known unknowns
 
-**Known from prior discussions:** target institution E.G.S. Pillay Engineering College, Nagapattinam; autonomous guide and interactive receptionist; USB camera preferred for building recognition; signboard/distinctive appearance recognition; official college information; ROS 2/Nav2, SLAM Toolbox, AMCL, LiDAR and ESP32/motor-control layer proposed; indoor-first bounded testing.
+Exact wheel modules and controllers; steering method; chassis CAD and load analysis; battery voltage/capacity/BMS; brake and E-stop implementation; compute board/OS; LiDAR and camera models; microphone/speaker/display; campus map/routes/restricted areas; approved college sources; budget, schedule and acceptance criteria remain to be verified.
 
-**Not yet verified:** exact mobile base/chassis; motors, driver, encoders and battery; compute board and OS; LiDAR and camera model/placement; microphone, speaker, display and power arrangement; existing implementation status; campus map/routes/restricted areas; approved college sources; budget, schedule and acceptance criteria.
-
-**Status statement:** The architecture and target behavior have been discussed, but a working end-to-end robot has not been verified from the source information. Audit actual hardware and repositories before describing any subsystem as complete.
+**Status statement:** The 4WD architecture direction has been selected, but the robot's mechanical, electrical, embedded, navigation and concierge implementations have not been verified as a complete working system.
