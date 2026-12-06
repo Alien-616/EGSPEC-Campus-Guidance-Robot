@@ -1,87 +1,146 @@
-# Preliminary Engineering Specification and BOM Review
+# Preliminary Engineering Specification — 4WD Baseline
 
-**Source document:** campus_guidance_robot_detailed_BOM_engineering_specifications.pdf  
-**Source revision/date:** Engineering Design Pack Rev 0.1, 23 October 2026  
-**Status:** Preliminary design and procurement planning only. Not a production drawing, supplier quotation or safety certification.
+**Institution:** E.G.S. Pillay Engineering College (EGSPEC), Nagapattinam  
+**Revision:** 0.2 — 4WD architecture baseline  
+**Status:** Architecture selected by project owner; detailed component design and safety validation remain open.  
+**Supersedes:** The Rev 0.1 two-driven-wheel plus two-caster drivetrain as the repository's active baseline.
 
-## Design basis recorded in the source
-- Overall height: 1,500 mm.
-- Upper-body width target: 400 mm; source explicitly distinguishes this from base/wheel-track width.
-- Target mass: under 30 kg (aggressive and to be verified by weighing components).
-- Drive layout: two independently driven wheels plus two support casters (differential drive).
-- Operating surface: paved outdoor paths, modest ramps and joints; stairs/off-road terrain excluded.
-- Runtime target: four hours, to be measured on the actual route.
-- Autonomous navigation with manual mode for testing.
-- Automatic docking is proposed.
-- Raspberry Pi handles robot software; laptop-hosted Ollama is optional. Drive safety must work without Wi-Fi/LLM.
+## 1. Design decision
 
-## Mechanical/drivetrain starting point
-- Base footprint: approximately 500 × 600 mm, to be reassessed for tip stability and turning radius.
-- Frame: welded mild-steel square tube with lightweight panels; select section/thickness after structural checks.
-- Drive wheels: 12 in / 305 mm rubber tread.
-- Support wheels: two outdoor-suitable casters; suspension preferred.
-- Motors: 2 × 24 V brushed DC gearmotors, 150–200 W each, target 40–60 RPM output, encoders and fail-safe brake.
-- Gearbox output torque target: at least 20 N·m rated per motor.
-- Motor/gearbox mass target: no more than 3 kg each, supplier-confirmed.
-- Request rated torque at intended RPM, torque-speed curve, continuous/stall current, encoder specification, brake details, dimensions, mass and duty-cycle limits before purchase.
+The project owner has selected a **four-wheel-drive (4WD) mobile platform** as the final architecture direction. The active concept is a four-wheel base using four driven hub-motor wheel modules. This replaces the earlier 2WD differential-drive proposal in Rev 0.1.
 
-## Battery and power starting point
-- 25.6 V nominal LiFePO4 (8S), 42–45 Ah; nominal energy 1,075–1,152 Wh.
-- Full-charge voltage typically 29.2 V; verify the exact pack's charging specification.
-- BMS continuous discharge target at least 60 A; documented surge target 100 A or more for a defined interval, matched to actual drivetrain.
-- Charger target: 29.2 V, 10 A CC/CV LiFePO4-compatible, approved for the selected pack.
-- Monitor voltage, current, state of charge and temperature.
-- The source estimates ~774 Wh available using illustrative 80% usable energy and 90% conversion efficiency. Four-hour average load limit is ~194 W; it suggests targeting measured 150–170 W. This is a calculation, not a runtime guarantee.
-- Pi supply starting point: regulated 5.1 V, 5 A-capable DC-DC; auxiliary rail: regulated 12 V sized to accessories.
-- Main fuse, branch protection, cable gauges, contactor and E-stop ratings must be calculated from final motor stall current, cable runs and component datasheets.
+This is an architecture decision, not confirmation that the motors, controllers, battery, wiring or chassis have been purchased or validated.
 
-## Preliminary BOM categories and indicative budget
-The source gives indicative INR ranges, not supplier quotations:
-- Chassis/body: ₹8,000–15,000.
-- Two 24 V brushed DC geared motors: ₹16,000–30,000.
-- Two 12-inch wheels/hubs: ₹3,000–6,000.
-- Two support casters: ₹2,000–4,000.
-- Dual-channel brushed DC driver (example Cytron MDDS30 only if compatible): ₹6,200–9,500.
-- ESP32/controller: ₹500–1,500.
-- 25.6 V 42–45 Ah LiFePO4 pack with ≥60 A continuous BMS: ₹25,000–34,000.
-- Compatible 29.2 V, 10 A charger: ₹4,500–5,500.
-- DC-rated fuse/disconnect/contactor/E-stop hardware: ₹2,500–5,000.
-- Wiring/connectors/loom: ₹1,500–3,000.
-- DC-DC converters: ₹1,500–3,500.
-- Outdoor-capable 360° 2D LiDAR candidate RPLIDAR S2: ₹35,000–47,000.
-- IMU: ₹1,500–4,000.
-- Near-field obstacle sensors: ₹2,000–5,000.
-- Bumper switches: ₹800–2,000.
-- Touchscreen/camera/microphone/speaker: ₹8,000–18,000.
-- Storage/mounting/weather seals/miscellaneous: ₹3,000–7,000.
-- Dock: ₹6,000–15,000.
-- Source budget summary: estimated BOM ₹1.27–2.15 lakh; with 10% contingency, approximately ₹1.4–2.4 lakh. Excludes existing Raspberry Pi 4 (8 GB) and laptop/Ollama service.
+### 1.1 What is and is not fixed
 
-## Software architecture in source
-- Raspberry Pi: robot application, mapping/localization, navigation and touchscreen.
-- ESP32 or equivalent: deterministic low-level motion and sensor handling.
-- Laptop-hosted Ollama: optional conversational response service over Wi-Fi; must not control steering or safety.
-- ROS 2 + Nav2 or equivalent: route planning, path following and obstacle-aware navigation.
-- SLAM/localization suitable for selected LiDAR and campus environment.
-- Encoder odometry + IMU: movement and heading estimation.
-- ESP32 firmware: motor speed control, encoder processing, fault reporting, drive-disable response and watchdog.
-- College knowledge base: verified buildings, departments, office hours, accessible routes and FAQs.
-- Speech interface in the source: English, Tamil, Hindi and Malayalam (validate requirements).
-- Battery/dock manager: thresholds, return-to-dock state machine, contact verification and charge/drive interlock.
-- Optional RTK GNSS for long outdoor routes with correction data; basic GPS is not suitable as sole safe navigation.
+| Item | Current baseline | Status |
+|---|---|---|
+| Drive layout | Four driven wheels (4WD) | Selected |
+| Drive units | Four hub-motor wheel modules | Concept baseline; exact model unknown |
+| Steering | Coordinated electronic wheel-speed control is the working concept | Must confirm motor type, direction control and turning geometry |
+| Chassis footprint | Approx. 600 × 600 mm | Preliminary project target; CAD verification required |
+| Payload | 60 kg target, excluding robot mass | Preliminary target; structural/stability verification required |
+| Overall height | Approx. 1500 mm | Preliminary target |
+| Operating environment | Campus paths and ramps; indoor/outdoor pilot | Requires surveyed operating envelope |
+| Runtime | Four-hour target | Not measured |
+| Supply architecture | 24 V was previously discussed | **Not approved for hub motors**; verify motor/battery compatibility |
+| Budget | ₹75,000–₹1,00,000 preliminary target | Not a supplier quotation; likely needs re-estimation |
 
-## Automatic dock concept
-Approach → align → stop → verify contact → enable charge → monitor → disable charge → undock. Dock needs mechanical guides, recessed self-aligning contacts, position/contact verification, motion interlock, approved charger and weather protection.
+Do not carry over the Rev 0.1 two-motor torque, 40–60 RPM, 12-inch wheel, 25.6 V 42–45 Ah battery or two-caster assumptions into the 4WD design without recalculation. Those figures belonged to the superseded 2WD concept.
 
-## Mandatory engineering gates
-1. Clarify whether 400 mm is only upper-body width or strict total width including wheels.
-2. Confirm motor datasheets and stall current before choosing driver, fuses and wiring.
-3. Confirm battery discharge capability, BMS, charger profile, enclosure and mass.
-4. Perform complete CAD mass-properties, wheel-load, center-of-gravity and tip-stability analysis.
-5. Validate braking, emergency stop, obstacle blind zones, ramp traction, battery endurance, dock repeatability, navigation, speech and privacy before public trials.
+## 2. 4WD drivetrain concept
 
-## Important conflict with earlier concept material
-An earlier presentation/blueprint depicts a four-hub-motor/two-hoverboard concept, while this Rev 0.1 engineering pack specifies two brushed DC drive wheels plus two casters. These are different drivetrain architectures and must not be combined. This repository uses the Rev 0.1 BOM as the current preliminary engineering baseline pending a formal design decision. The older presentation is retained as a concept reference only.
+The platform is intended to use four independently driven hub-motor wheels. The final steering method must be selected from the actual motor and wheel-module capabilities:
 
-## Source limitation
-All values are preliminary. Confirm exact part numbers, current ratings, supplier availability, taxes, environmental ratings and interfaces. This document is not a substitute for a qualified mechanical/electrical safety review.
+- **Skid/differential steering:** vary left-side and right-side wheel speeds, requiring suitable wheel traction and a chassis designed for scrub loads.
+- **Other steering arrangement:** use only if the selected wheel modules and mechanical design support it.
+
+The phrase “four hub motors / two hoverboard donor units” appears in older concept material. Whether the donor units are retained, mechanically separated or replaced by individual motors is not yet verified. The design must not assume a specific hoverboard controller or motor pinout.
+
+Before procurement, obtain for each motor/module:
+- Manufacturer and exact model; rated voltage and phase/current specifications
+- Continuous and peak power/current, temperature limits and duty rating
+- Torque-speed curve or validated wheel-force data
+- Hall/encoder feedback type, resolution and signal voltage
+- Direction/speed command interface and controller compatibility
+- Brake capability, if any; do not assume a hub motor has a fail-safe brake
+- Wheel diameter, width, mass, mounting pattern and environmental rating
+
+## 3. Mechanical design targets
+
+- Nominal base footprint target: 600 × 600 mm, including wheels only if confirmed by the CAD envelope.
+- Payload target: 60 kg, excluding robot mass; treat as a requirement to validate, not a rated capacity.
+- Overall height target: approximately 1500 mm.
+- Four-wheel load distribution must be calculated for level ground, ramps, braking, turning and uneven surfaces.
+- Determine frame material/section, wheel mounts, bearing interfaces, fasteners, guards, enclosure and service access from the load cases.
+- Perform CAD mass-properties and center-of-gravity analysis. Check static tip margin and dynamic stability with the maximum payload and raised structures.
+- Define ground clearance, ramp grade, step/joint limits, turning envelope and obstacle-clearance limits from the surveyed campus route.
+
+No frame thickness, motor torque, wheel size or structural safety factor is approved by this preliminary document.
+
+## 4. Electrical and power architecture
+
+The earlier 24 V battery concept is retained only as a design question. Hub motors and their controllers must be selected first, then the battery voltage and power distribution must be engineered around their actual requirements.
+
+Required design work:
+1. Establish motor/controller bus voltage and maximum simultaneous current.
+2. Calculate continuous and peak current for four-wheel acceleration, turning, ramp climbing and stall/fault cases.
+3. Select battery chemistry, series/parallel configuration, capacity, BMS and charger from measured duty cycle and manufacturer limits.
+4. Size the main disconnect, DC-rated contactor, branch fuses, conductors and connectors for fault current and installation conditions.
+5. Design isolated/reglated compute and sensor rails for Raspberry Pi, ESP32, LiDAR, camera, display and audio equipment.
+6. Add voltage/current/temperature monitoring and a safe low-battery state.
+7. Design an independent physical E-stop path that inhibits all wheel-drive controllers, with deliberate reset and restart interlock.
+
+Do not publish fuse values, wire gauges, pinouts or a final wiring diagram until exact component datasheets and cable runs are available.
+
+## 5. Control and navigation architecture
+
+- Four wheel controllers/drives receive bounded commands from a low-level motion controller.
+- The ESP32 or a suitably capable motor-control MCU is responsible for deterministic command handling, wheel feedback where supported, fault reporting and command timeout.
+- Raspberry Pi hosts the robot application and ROS 2 navigation stack, subject to OS/distribution compatibility.
+- ROS 2 base interface must expose measured wheel state and odometry with documented coordinate frames and units.
+- Nav2 owns route planning, obstacle-aware navigation and goal execution.
+- LiDAR, IMU, wheel feedback and camera perception are fused/used according to a validated localization design.
+- The concierge/LLM can request only a registered destination. It cannot send PWM, bypass Nav2 or clear a safety fault.
+
+The exact ROS 2 hardware interface and motor-control protocol remain unimplemented.
+
+## 6. Safety requirements and engineering gates
+
+Before any powered wheel test:
+- Approve a complete electrical schematic and connector/pin map.
+- Confirm motor controller compatibility with all four motors and the chosen steering mode.
+- Demonstrate that physical E-stop removes drive enable independently of the Pi, ESP32 application task, Wi-Fi and AI host.
+- Demonstrate watchdog/communication timeout behavior and safe restart interlock.
+- Verify wheel direction and speed command limits with wheels raised and drive power current-limited.
+- Verify braking/coast behavior and stopping distance on a controlled test surface.
+- Validate over-current, over-temperature, undervoltage and sensor/communication fault responses.
+- Conduct staged tests with an exclusion zone, spotter and no public passengers.
+
+A software stop command is not a substitute for the independent E-stop circuit. No public operation is permitted based on this specification alone.
+
+## 7. Required verification calculations
+
+- Total mass, payload and wheel normal loads for nominal and worst-case CG.
+- Motor torque/wheel force and gradeability at target speed.
+- Peak and continuous current for all four drives.
+- Braking torque and stopping distance on the worst permitted surface/grade.
+- Static and dynamic tip-over margin during turning, braking and ramp transitions.
+- Battery energy budget and measured four-hour mission duty cycle.
+- Thermal performance of motors, controllers, battery and wiring.
+- Structural strength, fatigue and mounting integrity.
+- Turning radius/scrub loads and obstacle clearance.
+
+## 8. Preliminary BOM categories
+
+The 4WD BOM must be rebuilt from selected parts. At minimum it must include:
+- Four matched hub-motor wheel modules and compatible drive controllers
+- Mechanical chassis, four motor mounts, guards and enclosure
+- Battery pack, BMS, charger, main disconnect, contactor and branch protection
+- Independent E-stop hardware and safety wiring
+- Raspberry Pi and regulated supply
+- ESP32 or selected motor-control MCU and interface/isolator hardware
+- LiDAR, IMU, camera and any required wheel feedback sensors
+- Touchscreen, microphone, speaker and status indicators
+- Cables, connectors, glands, mounting hardware and service spares
+- Optional docking hardware, only after charge interlock and alignment design
+
+The previous ₹1.27–2.15 lakh 2WD BOM estimate is not a valid 4WD estimate. Requote all major items and recalculate contingency after the four-drive architecture is specified.
+
+## 9. Open decisions
+
+- Exact hub motor model and whether four individual modules or two donor hoverboard assemblies will be used.
+- Controller architecture: one controller per wheel, paired controllers or integrated four-channel controller.
+- Steering method and wheel-speed mixing.
+- Motor bus voltage and battery configuration.
+- Wheel diameter/width, tire compound and mounting.
+- Brake strategy and independent E-stop implementation.
+- Final chassis footprint, material, mass and payload rating.
+- Compute board, ROS 2 distribution and sensor interfaces.
+- Campus operating envelope, speed limit, ramp grade and runtime test route.
+- Revised supplier-backed BOM and project budget.
+
+## 10. Revision history
+
+- **Rev 0.1:** preliminary 2WD differential drive with two 24 V brushed DC gearmotors and two casters; superseded as active drivetrain baseline.
+- **Rev 0.2:** project owner selected 4WD architecture with four driven hub-motor wheel modules. Component selection, calculations, detailed CAD, electrical design and validation remain open.
