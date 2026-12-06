@@ -4,7 +4,19 @@
 **State:** Requirements and preliminary architecture documented; implementation has not yet been independently audited.
 
 ## Product objective
-Build a real-time autonomous campus receptionist and guide robot. It must answer visitors using verified institutional information and physically escort visitors to registered campus destinations.
+Build an autonomous campus receptionist and guide robot. It must answer visitors using verified institutional information and physically escort visitors to registered campus destinations.
+
+## Selected mobile-base direction
+The project owner selected a **4WD architecture with four driven hub-motor wheel modules**. This supersedes the earlier 2WD plus two-caster concept as the active direction. It does not yet define exact motors, motor controllers, steering geometry, bus voltage, battery or brakes.
+
+Current project targets carried forward from earlier project discussions:
+- Approx. 600 × 600 mm base footprint.
+- Approx. 1500 mm overall height.
+- 60 kg payload target, excluding robot mass.
+- Four-hour runtime target.
+- Campus paths and ramps, subject to route survey.
+- Earlier ₹75,000–₹1,00,000 budget target requires a new 4WD cost estimate.
+- A 24 V supply was previously discussed but must not be assumed compatible with the selected hub motors.
 
 ## Visitor workflow
 1. Greet the visitor and ask how to help.
@@ -18,17 +30,15 @@ Build a real-time autonomous campus receptionist and guide robot. It must answer
 ## System responsibilities
 - **Concierge service:** dialogue, college knowledge retrieval, answer provenance and destination intent.
 - **ROS 2 navigation:** mapping, localization, route planning, obstacle avoidance, recovery and goal execution. Nav2 and SLAM Toolbox are the preliminary stack; AMCL may be used on a known map where appropriate.
-- **Perception:** USB camera, signboard recognition/OCR and semantic building confirmation. Camera recognition is not the sole continuous localization source.
-- **Embedded control:** MCU, motor driver, feedback and command watchdog.
-- **Safety:** independent physical emergency stop and deterministic stop behavior on faults.
-
-## Preliminary hardware/software context
-A Raspberry Pi and ESP32-based split controller have been discussed. A Windows laptop may host Ollama/local AI and optional cloud-model adapters. These are architecture inputs to audit, not proof of a working integration. Exact hardware models, operating systems, ROS 2 distribution, motor/driver ratings, sensors and power components must be recorded from the actual build.
+- **Perception:** LiDAR, IMU, wheel feedback and USB camera; signboard recognition/OCR is semantic confirmation, not sole localization.
+- **Embedded control:** MCU and compatible multi-wheel drive electronics, wheel feedback, command watchdog and fault reporting.
+- **Safety:** independent physical E-stop that inhibits all four wheel drives and deterministic stop behavior on faults.
 
 ## MVP acceptance sequence
 - Survey and bound a small campus pilot area.
-- Verify manual drive, emergency stop and MCU watchdog.
-- Bring up ROS 2 base interface and odometry.
+- Audit all four wheel modules, controllers, wiring, battery and emergency stop.
+- Verify manual drive, wheel direction, E-stop and MCU watchdog with wheels raised and a controlled power source.
+- Bring up ROS 2 base interface and measured wheel odometry.
 - Map the area and verify localization.
 - Demonstrate Nav2 point-to-point goals and pedestrian-safe obstacle handling.
 - Register three destinations with waypoints.
@@ -37,14 +47,15 @@ A Raspberry Pi and ESP32-based split controller have been discussed. A Windows l
 - Demonstrate greet → answer → confirm destination → navigate → verify arrival.
 
 ## Open decisions / audit items
-- Existing hardware inventory and actual wiring.
-- Motor, gearbox, wheel, encoder and driver part numbers and electrical ratings.
-- Battery chemistry/capacity, BMS, fuses, charging and emergency-stop circuit.
-- LiDAR model, camera model and sensor placement.
-- ROS 2 distribution and target compute platform.
+- Exact hub motor and controller part numbers, topology, interfaces and current ratings.
+- Steering method, wheel size, mounts and chassis load paths.
+- Battery chemistry/voltage/capacity, BMS, fuses, charger and E-stop circuit.
+- Actual payload mass distribution, CG and stability margin.
+- LiDAR, camera and IMU model and placement.
+- ROS 2 distribution, Pi OS and base interface.
 - Campus map, waypoint registry, restricted areas and safe operating envelope.
-- Speech recognition and text-to-speech stack, language validation and privacy policy.
-- College knowledge sources, retrieval update process and source-validity policy.
+- Speech recognition/TTS stack, language validation and privacy policy.
+- College knowledge sources and update/provenance process.
 - Verified test evidence for all claimed capabilities.
 
 ## Evidence status
