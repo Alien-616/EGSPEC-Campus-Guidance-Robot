@@ -1,41 +1,67 @@
 # Hardware Decisions and Open Gates
 
-## Purpose
-Keep preliminary concepts separate from approved, purchased and verified hardware.
+## Decision record — drivetrain architecture
 
-## Known design conflict
-Two incompatible drivetrain concepts appear in the project material:
+**Decision:** Adopt a four-wheel-drive (4WD) mobile base with four driven hub-motor wheel modules.  
+**Decision authority:** Project owner confirmation in the project conversation, 2026-12-06.  
+**Status:** Architecture selected; component-level design is open.
 
-1. The Rev 0.1 preliminary engineering baseline describes two independently driven 24 V brushed DC wheels plus two support casters.
-2. Older concept/presentation material describes a four-hub-motor / two-hoverboard arrangement.
+This supersedes the Rev 0.1 proposal of two 24 V brushed DC drive wheels plus two support casters. The old 2WD BOM and motor calculations must not be reused as 4WD specifications.
 
-These are alternative architectures. Do not combine their motor counts, controllers, wiring or firmware. The two-drive-wheel plus two-caster arrangement is the provisional documentation baseline only; it is not a final approved design.
+## 4WD implementation options still open
 
-## Preliminary items requiring verification
-The Rev 0.1 engineering material proposes:
-- Approximately 1500 mm overall height
-- Approximately 305 mm (12 inch) drive wheels
-- Two 24 V, 150–200 W geared motors, target 40–60 RPM
-- Encoder feedback and fail-safe braking
-- 25.6 V LiFePO4 battery, proposed 42–45 Ah
-- 2D LiDAR, IMU, wheel encoders and USB camera
-- Raspberry Pi for high-level application/navigation and ESP32 for low-level control
+- Four individual hub motors with a dedicated controller per wheel.
+- Four hub motors controlled by paired or integrated multi-channel controllers.
+- Two dual-wheel donor assemblies (the older concept refers to two hoverboard donor units), if inspection confirms they can be safely integrated.
 
-These are preliminary targets, not procurement-approved specifications. Confirm load, total mass, center of gravity, terrain, gradient, speed, duty cycle, required runtime and stopping distance before selecting components.
+No option is approved until exact hardware is identified and its electrical, mechanical and control interfaces are verified.
+
+## Steering and control decision gate
+
+Confirm whether the selected wheel modules support independent bidirectional speed control. If so, evaluate skid/differential steering with a four-wheel speed mixer. Calculate tire scrub loads, turning current and controller thermal load. If the donor hardware uses a different steering/control model, document that model and implement a matching ROS 2 base interface. Do not assume mecanum, Ackermann or skid steering without the actual wheel and chassis design.
+
+## Current project targets (not validated ratings)
+
+- Approx. 600 × 600 mm base footprint.
+- Approx. 1500 mm overall height.
+- 60 kg payload target, excluding robot mass.
+- Four-hour runtime target.
+- Campus paths and ramps.
+- Earlier ₹75,000–₹1,00,000 budget target; re-estimate for four hub motors, controllers and protection.
+- 24 V was previously discussed but is not a confirmed hub-motor bus voltage.
+
+## Required evidence before procurement
+
+For each motor/wheel module obtain:
+- Exact make/model and manufacturer datasheet.
+- Rated bus voltage, phase voltage/current and battery current limits.
+- Continuous and peak power/current, duty cycle and thermal limits.
+- Torque-speed curve or validated wheel-force data.
+- Hall/encoder feedback type, resolution, voltage levels and wiring.
+- Controller command interface, direction support and communication protocol.
+- Brake details and fail-safe behavior; assume no mechanical brake until proven.
+- Wheel diameter/width, mounting geometry, mass and environmental rating.
+
+For the rest of the system:
+- Chassis CAD, load cases, wheel loads, CG and tip-stability analysis.
+- Controller topology and compatibility with four motors.
+- Battery chemistry/configuration, BMS, charger and protection.
+- Main disconnect, contactor, branch fuses, cable sizes and connectors.
+- Independent E-stop circuit that inhibits all four drives.
+- MCU watchdog, command timeout and restart interlock.
+- Raspberry Pi/ROS 2 and sensor interface compatibility.
 
 ## Decisions required before motor firmware
-- Select the drivetrain architecture and document the approved revision.
-- Confirm motor datasheets: rated voltage, continuous/peak current, gearbox ratio, output torque, speed and encoder interface.
-- Select a motor driver from measured stall/peak current with thermal and over-current protection.
-- Specify brake type, fail-safe state and independent E-stop circuit.
-- Confirm battery chemistry, series configuration, BMS continuous/peak current, charger, fuse and disconnect.
-- Confirm wheel diameter, caster arrangement, footprint, payload and stability margins.
-- Approve controller pin map, connector types, wire gauges, grounding and electrical protection.
-- Confirm sensor models, interfaces, mounting positions and field of view.
-- Confirm Raspberry Pi model, operating system and ROS 2 distribution compatibility.
+1. Record exact motor and controller part numbers.
+2. Select and document steering mode and wheel-speed mixing.
+3. Verify all electrical ratings and feedback signal levels.
+4. Approve schematic, connector pinout, wiring and protection.
+5. Implement E-stop and watchdog independently of the AI application.
+6. Bench-test each drive with wheels raised and current-limited.
+7. Verify stop behavior and braking before floor testing.
 
 ## Safety rule
-Do not enable motor outputs based only on this document. Motion firmware requires an approved electrical schematic, verified pin map, motor-driver datasheet, E-stop design and staged test plan.
+Do not enable motor outputs based only on this document. Motion firmware requires approved datasheets, electrical schematic, verified pin map, E-stop design and staged test plan. The AI host must never directly command PWM or bypass the navigation stack.
 
 ## Decision record template
 | Field | Value |
